@@ -681,6 +681,17 @@
       },
       "type": "object"
     },
+    "AdminPasswordResetEvent": {
+      "description": "* Event occurred when password was reset for admin in customer's account.",
+      "id": "AdminPasswordResetEvent",
+      "properties": {
+        "userEmail": {
+          "description": "email of person whose password was reset",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "Alert": {
       "description": "An alert affecting a customer.",
       "id": "Alert",
@@ -2198,6 +2209,10 @@
         "actorEmail": {
           "description": "Email of person who performed the action",
           "type": "string"
+        },
+        "adminPasswordResetEvent": {
+          "$ref": "AdminPasswordResetEvent",
+          "description": "Event occurred when password was reset for admin in customer's account"
         },
         "eventTime": {
           "description": "The time at which event occurred",
