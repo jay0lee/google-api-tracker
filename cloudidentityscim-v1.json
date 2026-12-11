@@ -232,7 +232,7 @@
                       "type": "string"
                     },
                     "filter": {
-                      "description": "The filter parameter.",
+                      "description": "The filter parameter. Only supports equality on `displayName` (for example, `displayName eq \"Group Name\"`) or `externalId` (for example, `externalId eq \"abcdef\"`).",
                       "location": "query",
                       "type": "string"
                     }
@@ -248,7 +248,7 @@
                   ]
                 },
                 "patch": {
-                  "description": "Updates a Group using SCIM patch semantics. * A maximum of **2** operations is supported per Group patch request. * A maximum of **1** member addition or removal is supported per Group patch request. * Supported operations and attributes: * `add`: Supported for `displayName`, `description`, `members`, and `externalId`. * `remove`: Supported for `description` and `members` (requires a value filter using the `eq` operator on the `value` sub-attribute, for example, `\"path\": \"members[value eq \\\"\\\"]\"`). * `replace`: Supported for `displayName` and `description`.",
+                  "description": "Updates a Group using SCIM patch semantics. * A maximum of **2** operations is supported per Group patch request. * A maximum of **1** member addition or removal is supported per Group patch request. * Supported operations and attributes: * `add`: Supported for `displayName`, `members`, `externalId`, and `urn:ietf:params:scim:schemas:extension:google:2.0:CloudIdentityGroup:description`. * `remove`: Supported for `urn:ietf:params:scim:schemas:extension:google:2.0:CloudIdentityGroup:description` and `members` (requires a value filter using the `eq` operator on the `value` sub-attribute, for example, `\"path\": \"members[value eq \\\"\\\"]\"`). * `replace`: Supported for `displayName`, `externalId`, and `urn:ietf:params:scim:schemas:extension:google:2.0:CloudIdentityGroup:description`.",
                   "flatPath": "v1/customers/{customerId}/v2/Groups/{groupId}",
                   "httpMethod": "PATCH",
                   "id": "cloudidentityscim.customers.v2.Groups.patch",
@@ -453,7 +453,7 @@
             "Users": {
               "methods": {
                 "create": {
-                  "description": "Creates a User. * When creating a user that conflicts with an existing unmanaged consumer account, the API response depends on your conflicting [account management settings](https://knowledge.workspace.google.com/admin/users/find-and-add-unmanaged-users#set_option): * `201 Created`: Returned if no settings are configured, or the option is set to **Replace their conflicting account with managed one**. * `202 Accepted`: Returned if the option is set to **Automatically invite users**. * `409 Conflict`: Returned if the option is set to **Preserve their conflicting account**.",
+                  "description": "Creates a User. * When creating a user that conflicts with an existing unmanaged consumer account, the API response depends on your conflicting [account management settings](https://knowledge.workspace.google.com/admin/users/find-and-add-unmanaged-users#set_option): * `201 Created`: Returned if no settings are configured, or the option is set to **Replace their conflicting account with managed one**. * `202 Accepted`: Returned if the option is set to **Automatically invite users**. * `409 Conflict`: Returned if the option is set to **Preserve their conflicting account**. * Organizational units cannot be created through the SCIM API. The organizational unit specified in `urn:ietf:params:scim:schemas:extension:google:2.0:CloudIdentityUser:organizationalUnit.path` must already exist.",
                   "flatPath": "v1/customers/{customerId}/v2/Users",
                   "httpMethod": "POST",
                   "id": "cloudidentityscim.customers.v2.Users.create",
@@ -521,7 +521,7 @@
                   ],
                   "parameters": {
                     "attributes": {
-                      "description": "Optional. The attributes parameter as described in RFC 7644 Section 3.4.2.5. Must be a comma-separated list (without spaces) of top-level attributes. Must contain only top-level attributes. Sub-attributes (for example, `name.familyName`) are not supported within the `attributes` parameter.",
+                      "description": "Optional. The attributes parameter as described in RFC 7644 Section 3.4.2.5. Must be a comma-separated list (without spaces) of top-level attributes. Must contain only top-level attributes. Sub-attributes (for example, `name.familyName`) are not supported within the `attributes` parameter. Extension attributes must be prefixed with their schema URN (for example, `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:employeeNumber`).",
                       "location": "query",
                       "type": "string"
                     },
@@ -563,7 +563,7 @@
                       "type": "string"
                     },
                     "filter": {
-                      "description": "The filter parameter. Currently only supports equality on userName.",
+                      "description": "The filter parameter. Only supports equality on `userName` (for example, `userName eq \"user@example.com\"`).",
                       "location": "query",
                       "type": "string"
                     }
@@ -578,7 +578,7 @@
                   ]
                 },
                 "patch": {
-                  "description": "Updates a User using SCIM patch semantics. * A maximum of **20** operations is supported per User patch request.",
+                  "description": "Updates a User using SCIM patch semantics. * A maximum of **50** operations is supported per User patch request. * Existing Cloud Identity user attributes and multi-valued attribute elements that are not exposed by the SCIM API (for example, attributes available only in the Admin SDK Directory API) are preserved during updates. * For multi-valued attributes, value-filtered operations that edit elements in place (for example, `replace` on `emails[type eq \"work\"].value`) preserve unexposed sub-attributes on the matched elements. Other operations (such as replacing the entire attribute or removing and re-adding an element) do not preserve unexposed sub-attributes on the modified elements. * If a user's existing primary organization uses a type not supported by SCIM, setting primary organization attributes (including `EnterpriseUser` `organization`, `department`, and `costCenter`) returns an `invalidValue` error rather than overwriting it. * Organizational units cannot be created through the SCIM API. The organizational unit specified in `urn:ietf:params:scim:schemas:extension:google:2.0:CloudIdentityUser:organizationalUnit.path` must already exist.",
                   "flatPath": "v1/customers/{customerId}/v2/Users/{userId}",
                   "httpMethod": "PATCH",
                   "id": "cloudidentityscim.customers.v2.Users.patch",
@@ -622,7 +622,7 @@
   "rootUrl": "https://cloudidentityscim.googleapis.com/",
   "schemas": {
     "AdditionalIm": {
-      "description": "SCIM representation of a user's non-primary instant messaging (IM) address. Excludes primary IM addresses, which correspond to the SCIM core schema attribute `ims`.",
+      "description": "SCIM representation of a user's non-primary instant messaging (IM) address.",
       "id": "AdditionalIm",
       "properties": {
         "type": {
@@ -630,7 +630,7 @@
           "type": "string"
         },
         "usage": {
-          "description": "Optional. The usage of the IM. Supported values include `home`, `work`, and `other`. Custom values are also supported; any other string value is treated as a custom usage.",
+          "description": "Optional. The usage of the IM. Valid values are `home`, `work`, and `other`. Custom usages are not supported.",
           "type": "string"
         },
         "value": {
@@ -641,7 +641,7 @@
       "type": "object"
     },
     "AdditionalOrganization": {
-      "description": "SCIM representation of a user's non-primary organization. Excludes the user's primary organization, which is represented across the `primaryOrganization` attribute, the SCIM Enterprise User extension (`urn:ietf:params:scim:schemas:extension:enterprise:2.0:User`), and the SCIM core schema attribute `title`.",
+      "description": "SCIM representation of a user's non-primary organization. Excludes the user's primary organization (represented by `primaryOrganization` and the SCIM Enterprise User extension `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User`).",
       "id": "AdditionalOrganization",
       "properties": {
         "costCenter": {
@@ -657,7 +657,7 @@
           "type": "string"
         },
         "fullTimeEquivalent": {
-          "description": "Optional. The full-time equivalent millipercent within the organization (100000 = 100%).",
+          "description": "Optional. The full-time equivalent millipercent within the organization (100000 = 100%). Valid values are between 0 and 100000, inclusive.",
           "format": "int32",
           "type": "integer"
         },
@@ -678,7 +678,7 @@
           "type": "string"
         },
         "type": {
-          "description": "Optional. The type of the organization. Valid values are `school` and `work`.",
+          "description": "Optional. The type of the organization. Valid values are `school` and `work`. Custom types are not supported.",
           "type": "string"
         }
       },
@@ -887,7 +887,7 @@
           "type": "array"
         },
         "additionalIms": {
-          "description": "Optional. Non-primary instant messaging addresses for the user. Excludes primary IM addresses, which correspond to the SCIM core schema attribute `ims`.",
+          "description": "Optional. Non-primary instant messaging addresses for the user.",
           "items": {
             "$ref": "AdditionalIm"
           },
@@ -905,7 +905,7 @@
           "type": "boolean"
         },
         "gender": {
-          "description": "Optional. The gender of the user. Supported values are `female`, `male`, `other`, and `unknown`. Custom values are also supported; any other string value is treated as a custom gender.",
+          "description": "Optional. The gender of the user. Supported values include `female`, `male`, `other`, and `unknown`. Custom values are also supported; any other valid string value is treated as a custom gender. A custom value must be 1 to 50 Unicode code points in NFKC form, contain at least one letter or symbol, use only single ASCII spaces with no leading or trailing whitespace, and contain no disallowed control, formatting, or combining characters.",
           "type": "string"
         },
         "organizationalUnit": {
@@ -914,10 +914,10 @@
         },
         "primaryOrganization": {
           "$ref": "PrimaryOrganization",
-          "description": "Optional. Additional attributes of the primary organization of the user. Excludes `name`, `department`, and `costCenter` (which are represented by `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User`), as well as `title` (which corresponds to the SCIM core schema attribute `title`)."
+          "description": "Optional. Additional attributes of the primary organization of the user. Excludes the `organization`, `department`, and `costCenter` attributes in the `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User` schema."
         },
         "websites": {
-          "description": "Optional. The websites associated with the user, excluding websites of type `profile` (which correspond to the SCIM core schema attribute `profileUrl`).",
+          "description": "Optional. The websites associated with the user.",
           "items": {
             "$ref": "Website"
           },
@@ -1041,7 +1041,7 @@
           "type": "string"
         },
         "members": {
-          "description": "Optional. The list of members in this group. This attribute is not currently returned. Group memberships can be modified through PATCH requests.",
+          "description": "Optional. The list of members in this group. This attribute is not returned in responses and is ignored when creating a group. Group memberships can be modified through PATCH requests.",
           "items": {
             "$ref": "Member"
           },
@@ -1076,7 +1076,7 @@
           "type": "string"
         },
         "type": {
-          "description": "Output only. The type of group membership. Valid values are `direct` and `indirect`.",
+          "description": "Output only. The type of group membership. Only `direct` is supported.",
           "readOnly": true,
           "type": "string"
         },
@@ -1262,11 +1262,11 @@
       "id": "Operation",
       "properties": {
         "op": {
-          "description": "Required. The type of operation to perform.",
+          "description": "Required. The type of operation to perform. Valid values are `add`, `remove`, and `replace` (case-insensitive).",
           "type": "string"
         },
         "path": {
-          "description": "Attribute path describing the target of the operation. Examples of valid paths: `\"path\":\"members\"` `\"path\":\"name.familyName\"` `\"path\":\"emails[type eq \\\"work\\\"]\"`",
+          "description": "Attribute path describing the target of the operation. Required for `remove` operations and optional for `add` and `replace` operations. Extension attributes must be prefixed with their schema URN. Examples of valid paths: `\"path\":\"members\"` `\"path\":\"name.familyName\"` `\"path\":\"emails[type eq \\\"work\\\"]\"` `\"path\":\"urn:ietf:params:scim:schemas:extension:google:2.0:CloudIdentityUser:websites[type eq \\\"work\\\"]\"`",
           "type": "string"
         },
         "value": {
@@ -1340,7 +1340,7 @@
       "type": "object"
     },
     "PrimaryOrganization": {
-      "description": "SCIM representation of a user's primary organization. The fields in this complex attribute apply to the same primary organization as the SCIM Enterprise User extension (`urn:ietf:params:scim:schemas:extension:enterprise:2.0:User`). It excludes `name`, `department`, and `costCenter` (which are represented by the `organization`, `department`, and `costCenter` attributes in `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User`), as well as `title` (which corresponds to the SCIM core schema attribute `title`).",
+      "description": "SCIM representation of a user's primary organization. The fields in this complex attribute apply to the same primary organization as the SCIM Enterprise User extension. It excludes `name`, `department`, and `costCenter`, which are represented by the `organization`, `department`, and `costCenter` attributes in `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User`.",
       "id": "PrimaryOrganization",
       "properties": {
         "domain": {
@@ -1348,7 +1348,7 @@
           "type": "string"
         },
         "fullTimeEquivalent": {
-          "description": "Optional. The full-time equivalent millipercent within the organization (100000 = 100%).",
+          "description": "Optional. The full-time equivalent millipercent within the organization (100000 = 100%). Valid values are between 0 and 100000, inclusive.",
           "format": "int32",
           "type": "integer"
         },
@@ -1361,7 +1361,7 @@
           "type": "string"
         },
         "type": {
-          "description": "Optional. The type of the organization. Valid values are `school` and `work`.",
+          "description": "Optional. The type of the organization. Valid values are `school` and `work`. Custom types are not supported.",
           "type": "string"
         }
       },
@@ -1616,11 +1616,11 @@
       "type": "object"
     },
     "Website": {
-      "description": "SCIM representation of a user's website. Excludes websites of type `profile`, which correspond to the SCIM core schema attribute `profileUrl`.",
+      "description": "SCIM representation of a user's website.",
       "id": "Website",
       "properties": {
         "type": {
-          "description": "Optional. The type of the website. Supported values are `home`, `work`, and `other`. Any input value other than `home` or `work` is treated as `other`.",
+          "description": "Optional. The type of the website. Valid values are `home`, `work`, and `other`. Custom types are not supported.",
           "type": "string"
         },
         "value": {
