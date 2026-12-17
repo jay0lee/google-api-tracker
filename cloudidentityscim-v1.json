@@ -1438,6 +1438,11 @@
           "description": "Required. The unique URI of the schema. When applicable, service providers must specify the URI, for example, `urn:ietf:params:scim:schemas:core:2.0:User`. Unlike most other schemas, which use some sort of Globally Unique Identifier (GUID) for the `id`, the schema `id` is a URI so that it can be registered and is portable between different service providers and clients.",
           "type": "string"
         },
+        "meta": {
+          "$ref": "Meta",
+          "description": "Output only. Resource metadata assigned by the service provider.",
+          "readOnly": true
+        },
         "name": {
           "description": "Optional. The schema's human-readable name. When applicable, service providers must specify the name, for example, `User` or `Group`.",
           "type": "string"
